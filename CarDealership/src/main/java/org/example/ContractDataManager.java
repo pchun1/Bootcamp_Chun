@@ -42,13 +42,31 @@ public class ContractDataManager {
 
             SalesContract sale = (SalesContract) contract;
 
+            // Get selected add-ons
+            String addOnData = "";
+
+            for (AddOn addOn : sale.getAddOns()) {
+
+                if (!addOnData.isEmpty()) {
+                    addOnData += ";";
+                }
+
+                addOnData += addOn.getName() + ":" +
+                        formatMoney(addOn.getPrice());
+            }
+
+            if (addOnData.isEmpty()) {
+                addOnData = "NONE";
+            }
+
             contractData = "SALE|" + contractData + "|" +
                     formatMoney(sale.getSalesTaxAmount()) + "|" +
                     formatMoney(sale.getRecordingFee()) + "|" +
                     formatMoney(sale.getProcessingFee()) + "|" +
                     formatMoney(sale.getTotalPrice()) + "|" +
                     (sale.isFinance() ? "YES" : "NO") + "|" +
-                    formatMoney(sale.getMonthlyPayment());
+                    formatMoney(sale.getMonthlyPayment()) + "|" +
+                    addOnData;
 
         } else {
             // Add lease information
@@ -105,7 +123,8 @@ public class ContractDataManager {
 
                 String[] data = line.split("\\|", -1);
 
-                if (!(data[0].equals("SALE") && data.length == 18) &&
+                if (!(data[0].equals("SALE") &&
+                        (data.length == 18 || data.length == 19)) &&
                         !(data[0].equals("LEASE") && data.length == 16)) {
                     throw new IOException("Invalid contract row.");
                 }

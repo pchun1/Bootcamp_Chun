@@ -2,6 +2,8 @@ package org.example;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SalesContract extends Contract {
 
@@ -10,6 +12,9 @@ public class SalesContract extends Contract {
     private BigDecimal recordingFee;
     private BigDecimal processingFee;
     private boolean finance;
+
+    // Selected add-ons
+    private List<AddOn> addOns = new ArrayList<>();
 
     // Constructor
     public SalesContract(String date, String customerName,
@@ -86,6 +91,31 @@ public class SalesContract extends Contract {
         }
     }
 
+    // Get selected add-ons
+    public List<AddOn> getAddOns() {
+        return new ArrayList<>(addOns);
+    }
+
+    // Add an option to the sale
+    public void addAddOn(AddOn addOn) {
+
+        if (!addOns.contains(addOn)) {
+            addOns.add(addOn);
+        }
+    }
+
+    // Calculate add-on total
+    public BigDecimal getAddOnTotal() {
+
+        BigDecimal total = new BigDecimal("0.00");
+
+        for (AddOn addOn : addOns) {
+            total = total.add(addOn.getPrice());
+        }
+
+        return total.setScale(2, RoundingMode.HALF_UP);
+    }
+
     // Calculate total sale price
     @Override
     public BigDecimal getTotalPrice() {
@@ -94,6 +124,7 @@ public class SalesContract extends Contract {
                 .add(salesTaxAmount)
                 .add(recordingFee)
                 .add(processingFee)
+                .add(getAddOnTotal())
                 .setScale(2, RoundingMode.HALF_UP);
     }
 

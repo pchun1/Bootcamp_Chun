@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -436,13 +437,28 @@ public class UserInterface {
 
                 boolean finance = financeChoice.equalsIgnoreCase("yes");
 
-                contract = new SalesContract(date, customerName,
+                SalesContract sale = new SalesContract(date, customerName,
                         customerEmail, selectedVehicle, finance);
+
+                processAddOnsRequest(sale);
+                contract = sale;
 
             } else {
                 // Create lease contract
                 contract = new LeaseContract(date, customerName,
                         customerEmail, selectedVehicle);
+            }
+
+            // Display selected add-ons
+            if (contract instanceof SalesContract) {
+
+                SalesContract sale = (SalesContract) contract;
+
+                for (AddOn addOn : sale.getAddOns()) {
+                    System.out.println(addOn.getName() + ": $" + addOn.getPrice());
+                }
+
+                System.out.println("Add-on total: $" + sale.getAddOnTotal());
             }
 
             // Display contract pricing
@@ -473,6 +489,65 @@ public class UserInterface {
 
         } catch (NumberFormatException e) {
             System.out.println("Invalid VIN. Please enter a number.");
+        }
+    }
+
+    // Select vehicle add-ons
+    private void processAddOnsRequest(SalesContract sale) {
+
+        List<AddOn> options = new ArrayList<>();
+
+        options.add(new AddOn("Nitrogen tires", new BigDecimal("49.00")));
+        options.add(new AddOn("Window tinting", new BigDecimal("199.00")));
+        options.add(new AddOn("All-season floor mats", new BigDecimal("99.00")));
+        options.add(new AddOn("Splash guards", new BigDecimal("79.00")));
+        options.add(new AddOn("Cargo tray", new BigDecimal("89.00")));
+        options.add(new AddOn("Wheel locks", new BigDecimal("59.00")));
+
+        while (true) {
+
+            System.out.println("\n===== VEHICLE ADD-ONS =====");
+
+            // Display available options
+            for (int i = 0; i < options.size(); i++) {
+
+                AddOn addOn = options.get(i);
+
+                System.out.println((i + 1) + " - " +
+                        addOn.getName() + " - $" + addOn.getPrice());
+            }
+
+            System.out.println("0 - Done / No more add-ons");
+            System.out.print("Enter your choice: ");
+
+            try {
+                int choice = Integer.parseInt(scanner.nextLine().trim());
+
+                if (choice == 0) {
+                    return;
+                }
+
+                if (choice < 1 || choice > options.size()) {
+                    System.out.println("Invalid selection. Please try again.");
+                    continue;
+                }
+
+                // Get selected option
+                AddOn selected = options.get(choice - 1);
+
+                if (sale.getAddOns().contains(selected)) {
+                    System.out.println("This add-on is already selected.");
+                    continue;
+                }
+
+                sale.addAddOn(selected);
+
+                System.out.println("Added: " + selected.getName());
+                System.out.println("Add-on total: $" + sale.getAddOnTotal());
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number.");
+            }
         }
     }
 }
