@@ -1,0 +1,148 @@
+classDiagram
+    direction TB
+
+    class Main {
+        +main(String[] args)$ void
+    }
+
+    class UserInterface {
+        -Scanner scanner
+        -TableManager tableManager
+        -Menu menu
+        -Order currentOrder
+        -ReceiptFileManager receiptFileManager
+        +displayHomeMenu() void
+        +displayTables() void
+        +manageOrder() void
+        +checkout() void
+        +cancelOrder() void
+    }
+
+    class TableManager {
+        -ArrayList~Table~ tables
+        +findTable(int tableNumber) Table
+        +getAvailableTables() ArrayList~Table~
+        +getOccupiedTables() ArrayList~Table~
+    }
+
+    class Table {
+        -int tableNumber
+        -int capacity
+        -int guestCount
+        -Order activeOrder
+        +canSeat(int guestCount) boolean
+        +isOccupied() boolean
+        +openTable(int guestCount) void
+        +clearTable() void
+        +getActiveOrder() Order
+    }
+
+    class Menu {
+        -ArrayList~MenuItem~ products
+        +initializeMenu() void
+        +getProducts() ArrayList~MenuItem~
+    }
+
+    class Order {
+        -String orderId
+        -LocalDateTime orderDate
+        -String orderType
+        -ArrayList~OrderItem~ items
+        +addItem(MenuItem item, int quantity) void
+        +removeItem(int index) void
+        +updateQuantity(int index, int quantity) void
+        +getItems() ArrayList~OrderItem~
+        +calculateTotal() double
+        +isEmpty() boolean
+    }
+
+    class OrderItem {
+        -MenuItem item
+        -int quantity
+        +getItem() MenuItem
+        +getQuantity() int
+        +setQuantity(int quantity) void
+        +calculateSubtotal() double
+    }
+
+    class MenuItem {
+        <<abstract>>
+        -String name
+        -double basePrice
+        +getName() String
+        +getBasePrice() double
+        +calculatePrice() double*
+        +getDescription() String*
+    }
+
+    class GrillSet {
+        -String size
+        -String baseType
+        -String preparation
+        -ArrayList~AddOn~ addOns
+        -ArrayList~String~ sauces
+        +addSelection(AddOn addOn) void
+        +removeSelection(int index) void
+        +addSauce(String sauce) void
+        +calculatePrice() double
+        +getDescription() String
+    }
+
+    class KitchenDish {
+        -String preparation
+        -ArrayList~AddOn~ addOns
+        +addSelection(AddOn addOn) void
+        +calculatePrice() double
+        +getDescription() String
+    }
+
+    class Side {
+        +calculatePrice() double
+        +getDescription() String
+    }
+
+    class Drink {
+        -String size
+        -boolean alcoholic
+        +isAlcoholic() boolean
+        +calculatePrice() double
+        +getDescription() String
+    }
+
+    class AddOn {
+        -String name
+        -String category
+        -double basePrice
+        -boolean extraPortion
+        +getName() String
+        +calculatePrice(String size) double
+    }
+
+    class ReceiptFileManager {
+        +formatReceipt(Order order) String
+        +saveReceipt(Order order) void
+    }
+
+    Main --> UserInterface
+
+    UserInterface --> TableManager
+    UserInterface --> Menu
+    UserInterface --> Order
+    UserInterface --> ReceiptFileManager
+
+    TableManager "1" *-- "10" Table
+    Table "0..1" --> "0..1" Order : active order
+
+    Order "1" *-- "0..*" OrderItem
+    OrderItem --> "1" MenuItem
+Menu "1" o-- "0..*" MenuItem : catalog
+
+MenuItem <|-- GrillSet
+MenuItem <|-- KitchenDish
+MenuItem <|-- Side
+MenuItem <|-- Drink
+
+GrillSet "1" *-- "0..*" AddOn
+KitchenDish "1" *-- "0..*" AddOn
+
+ReceiptFileManager ..> Order
