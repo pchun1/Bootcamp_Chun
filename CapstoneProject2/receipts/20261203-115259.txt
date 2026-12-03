@@ -1,0 +1,37 @@
+================================================
+                    O N G I
+                      온기
+                Korean BBQ House
+================================================
+
+Order ID: 20261203-115213-406
+Order Type: Dine-In
+Opened: 12/03/2026 11:52 AM
+Completed: 12/03/2026 11:52 AM
+Served by: Jonathan
+
+------------------------------------------------
+01. JUNG - Beef Grill Set
+  Grill selection: Beef
+  Preparation: Table Grill
+  + Beef Brisket
+  + King Oyster Mushrooms
+  Sauces: Ssamjang
+  House banchan included
+  Qty: 1 | Unit: $67.00
+  Item total: $67.00
+------------------------------------------------
+Subtotal:               $     67.00
+Discount:              -$      6.70
+Discount type: Percentage (10.00%)
+Reason: friends and family discount
+Approved by: Paul
+------------------------------------------------
+TOTAL:                  $     60.30
+Payment: Cash
+Status: PAID
+
+================================================
+         Thank you for dining with us!
+                   감사합니다
+================================================

@@ -7,10 +7,20 @@ import java.util.ArrayList;
 public class Menu {
 
     private ArrayList<MenuItem> products;
+    private ArrayList<AddOn> meats;
+    private ArrayList<AddOn> vegetables;
+    private ArrayList<AddOn> toppings;
+    private ArrayList<String> sauces;
 
     public Menu() {
         this.products = new ArrayList<>();
+        this.meats = new ArrayList<>();
+        this.vegetables = new ArrayList<>();
+        this.toppings = new ArrayList<>();
+        this.sauces = new ArrayList<>();
+
         initializeMenu();
+        initializeCustomizations();
     }
 
     private void initializeMenu() {
@@ -20,7 +30,6 @@ public class Menu {
         initializeDrinks();
     }
 
-    // Creates each grill selection in all three portion sizes.
     private void initializeGrillSets() {
 
         addGrillSizes("Beef", 29.00, 49.00, 69.00);
@@ -30,7 +39,7 @@ public class Menu {
         addGrillSizes("Assorted", 32.00, 55.00, 75.00);
     }
 
-    // Reuses the same setup for each grill selection.
+    // Creates each grill selection in all three portion sizes.
     private void addGrillSizes(String type, double small,
                                double medium, double large) {
 
@@ -83,6 +92,7 @@ public class Menu {
 
         products.add(new Drink("Sikhye", 3.50, "Can", false));
         products.add(new Drink("Milkis", 3.00, "Can", false));
+
         products.add(new Drink("Korean Pear Juice",
                 3.50, "Can", false));
 
@@ -99,7 +109,6 @@ public class Menu {
         products.add(new Drink("Bokbunja", 18.00, "Bottle", true));
     }
 
-    // Creates three sizes for fountain drinks and teas.
     private void addDrinkSizes(String name) {
 
         products.add(new Drink(name, 2.00, "Small", false));
@@ -107,17 +116,97 @@ public class Menu {
         products.add(new Drink(name, 3.00, "Large", false));
     }
 
+    private void initializeCustomizations() {
+        initializeMeats();
+        initializeVegetables();
+        initializeToppings();
+        initializeSauces();
+    }
+
+    private void initializeMeats() {
+
+        meats.add(new AddOn(
+                "Beef Brisket", "Meat", 6.00, false));
+
+        meats.add(new AddOn(
+                "Bulgogi", "Meat", 7.00, false));
+
+        meats.add(new AddOn(
+                "Pork Belly", "Meat", 5.00, false));
+
+        meats.add(new AddOn(
+                "Marinated Chicken", "Meat", 4.00, false));
+
+        meats.add(new AddOn(
+                "Shrimp", "Meat", 6.00, false));
+    }
+
+    private void initializeVegetables() {
+
+        vegetables.add(new AddOn(
+                "King Oyster Mushrooms", "Vegetable", 3.00, false));
+
+        vegetables.add(new AddOn(
+                "Onions", "Vegetable", 1.50, false));
+
+        vegetables.add(new AddOn(
+                "Garlic", "Vegetable", 1.50, false));
+
+        vegetables.add(new AddOn(
+                "Assorted Vegetables", "Vegetable", 4.00, false));
+    }
+
+    private void initializeToppings() {
+
+        toppings.add(new AddOn(
+                "Egg", "Topping", 1.50, false));
+
+        toppings.add(new AddOn(
+                "Tofu", "Topping", 2.00, false));
+
+        toppings.add(new AddOn(
+                "Mushrooms", "Topping", 2.00, false));
+
+        toppings.add(new AddOn(
+                "Beef", "Topping", 4.00, false));
+    }
+
+    private void initializeSauces() {
+
+        sauces.add("Ssamjang");
+        sauces.add("Sesame Oil & Salt");
+        sauces.add("Gochujang");
+        sauces.add("House Soy Sauce");
+    }
+
     public ArrayList<MenuItem> getProducts() {
         return new ArrayList<>(products);
     }
 
-    // Filters the catalog by product type for menu navigation.
+    public ArrayList<AddOn> getMeats() {
+        return new ArrayList<>(meats);
+    }
+
+    public ArrayList<AddOn> getVegetables() {
+        return new ArrayList<>(vegetables);
+    }
+
+    public ArrayList<AddOn> getToppings() {
+        return new ArrayList<>(toppings);
+    }
+
+    public ArrayList<String> getSauces() {
+        return new ArrayList<>(sauces);
+    }
+
+    // Filters the catalog by product type.
     public ArrayList<MenuItem> getProductsByType(
             Class<? extends MenuItem> type) {
 
         ArrayList<MenuItem> results = new ArrayList<>();
 
         for (MenuItem product : products) {
+
             if (type.isInstance(product)) {
                 results.add(product);
             }
@@ -126,8 +215,18 @@ public class Menu {
         return results;
     }
 
-    // Creates an independent product so customization
-    // does not change the original menu.
+    // Creates an independent addition with the selected portion.
+    public AddOn createAddOn(AddOn original, boolean extraPortion) {
+
+        return new AddOn(
+                original.getName(),
+                original.getCategory(),
+                original.getBasePrice(),
+                extraPortion
+        );
+    }
+
+    // Copies products to prevent customization of the original menu.
     public MenuItem createProduct(MenuItem product) {
 
         if (product instanceof GrillSet grillSet) {
@@ -141,12 +240,10 @@ public class Menu {
             );
 
             for (AddOn addOn : grillSet.getAddOns()) {
-                copy.addSelection(new AddOn(
-                        addOn.getName(),
-                        addOn.getCategory(),
-                        addOn.getBasePrice(),
-                        addOn.isExtraPortion()
-                ));
+
+                copy.addSelection(
+                        createAddOn(addOn, addOn.isExtraPortion())
+                );
             }
 
             for (String sauce : grillSet.getSauces()) {
@@ -164,12 +261,10 @@ public class Menu {
             );
 
             for (AddOn addOn : dish.getAddOns()) {
-                copy.addSelection(new AddOn(
-                        addOn.getName(),
-                        addOn.getCategory(),
-                        addOn.getBasePrice(),
-                        addOn.isExtraPortion()
-                ));
+
+                copy.addSelection(
+                        createAddOn(addOn, addOn.isExtraPortion())
+                );
             }
 
             return copy;

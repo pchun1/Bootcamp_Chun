@@ -1,0 +1,40 @@
+================================================
+                    O N G I
+                      온기
+                Korean BBQ House
+================================================
+
+Order ID: 20261203-113851-735
+Order Type: Dine-In
+Opened: 12/03/2026 11:38 AM
+Completed: 12/03/2026 11:41 AM
+Served by: Paul
+
+------------------------------------------------
+01. ONGI Ramyun
+  Preparation: Standard
+  Qty: 1 | Unit: $9.00
+  Item total: $9.00
+------------------------------------------------
+02. JUNG - Beef Grill Set
+  Grill selection: Beef
+  Preparation: Kitchen Grill
+  + Beef Brisket
+  House banchan included
+  Qty: 1 | Unit: $61.00
+  Item total: $61.00
+------------------------------------------------
+Subtotal:               $     70.00
+Discount:              -$      7.00
+Discount type: Percentage (10.00%)
+Reason: family and friend discount
+Approved by: Paul
+------------------------------------------------
+TOTAL:                  $     63.00
+Payment: Cash
+Status: PAID
+
+================================================
+         Thank you for dining with us!
+                   감사합니다
+================================================

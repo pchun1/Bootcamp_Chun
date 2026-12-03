@@ -34,12 +34,24 @@ public class GrillSet extends MenuItem {
         return preparation;
     }
 
+    public void setPreparation(String preparation) {
+
+        if (!"Table Grill".equals(preparation)
+                && !"Kitchen Grill".equals(preparation)) {
+
+            throw new IllegalArgumentException(
+                    "Invalid grill preparation.");
+        }
+
+        this.preparation = preparation;
+    }
+
     public ArrayList<AddOn> getAddOns() {
-        return addOns;
+        return new ArrayList<>(addOns);
     }
 
     public ArrayList<String> getSauces() {
-        return sauces;
+        return new ArrayList<>(sauces);
     }
 
     public void addSelection(AddOn addOn) {
@@ -50,8 +62,18 @@ public class GrillSet extends MenuItem {
         addOns.remove(index);
     }
 
-    public void addSauce(String sauce) {
+    public boolean addSauce(String sauce) {
+
+        if (sauces.contains(sauce)) {
+            return false;
+        }
+
         sauces.add(sauce);
+        return true;
+    }
+
+    public void removeSauce(int index) {
+        sauces.remove(index);
     }
 
     // Calculates the set price with all selected additions.
@@ -67,7 +89,7 @@ public class GrillSet extends MenuItem {
         return total;
     }
 
-    // Builds an itemized description for the order summary and receipt.
+    // Builds an itemized description for summaries and receipts.
     @Override
     public String getDescription() {
 
@@ -78,6 +100,7 @@ public class GrillSet extends MenuItem {
         description.append("\n  Preparation: ").append(preparation);
 
         for (AddOn addOn : addOns) {
+
             description.append("\n  + ").append(addOn.getName());
 
             if (addOn.isExtraPortion()) {
@@ -86,6 +109,7 @@ public class GrillSet extends MenuItem {
         }
 
         if (!sauces.isEmpty()) {
+
             description.append("\n  Sauces: ");
             description.append(String.join(", ", sauces));
         }

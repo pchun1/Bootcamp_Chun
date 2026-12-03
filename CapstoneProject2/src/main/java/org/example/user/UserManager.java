@@ -11,19 +11,17 @@ public class UserManager {
         initializeUsers();
     }
 
-    // Creates demonstration accounts for the restaurant terminal.
     private void initializeUsers() {
 
         users.add(new User(
-                "employee", "employee123", "Employee"
+                "Jonathan", "jonathan123", "Employee"
         ));
 
         users.add(new User(
-                "manager", "manager123", "Manager"
+                "Paul", "paul123", "Manager"
         ));
     }
 
-    // Returns the matching user if the credentials are valid.
     public User login(String username, String password) {
 
         for (User user : users) {
@@ -38,11 +36,20 @@ public class UserManager {
         return null;
     }
 
-    // Verifies manager credentials without changing the current user.
-    public boolean authorizeManager(String username, String password) {
+    // Returns the authenticated manager without changing the active session.
+    public User authenticateManager(String username, String password) {
 
         User user = login(username, password);
 
-        return user != null && user.isManager();
+        if (user != null && user.isManager()) {
+            return user;
+        }
+
+        return null;
+    }
+
+    public boolean authorizeManager(String username, String password) {
+
+        return authenticateManager(username, password) != null;
     }
 }

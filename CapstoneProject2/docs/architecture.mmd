@@ -1,5 +1,6 @@
 classDiagram
     direction TB
+%% OngiPOS UML v0.4 - Checkout and Order Management
 
     class Main {
         +main(String[] args)$ void
@@ -9,17 +10,56 @@ classDiagram
         -Scanner scanner
         -TableManager tableManager
         -Menu menu
-        -Order currentOrder
         -ReceiptFileManager receiptFileManager
+        -UserManager userManager
+        -User currentUser
+        -OrderManager orderManager
         +displayHomeMenu() void
-        +displayTables() void
-        +manageOrder() void
-        +checkout() void
-        +cancelOrder() void
+        -login() boolean
+        -logout() void
+        -requireManager(String action) User
+        -readPassword(String prompt) String
+        -displayTables() void
+        -selectTable() void
+        -startTakeout() void
+        -manageOrder(Order order, Table table) void
+        -selectProduct(Order order, Class type, String title) void
+        -customizeGrillSet(GrillSet grillSet, Order order) void
+        -customizeKitchenDish(KitchenDish dish) void
+        -displayOrderSummary(Order order) void
+        -changeQuantity(Order order) void
+        -removeOrderItem(Order order) void
+        -cancelOrder(Order order, Table table) boolean
+        -confirmExit() boolean
+        -checkout(Order order, Table table) boolean
+        -finalizeCheckout(Order order, Table table) boolean
+        -applyDiscount(Order order) void
+        -removeDiscount(Order order) void
+        -readDouble(String prompt, double min, double max) double
+    }
+
+    class UserManager {
+        -ArrayList~User~ users
+        -initializeUsers() void
+        +login(String username, String password) User
+        +authenticateManager(String username, String password) User
+        +authorizeManager(String username, String password) boolean
+    }
+
+    class User {
+        -String username
+        -String passwordHash
+        -String role
+        +getUsername() String
+        +getRole() String
+        +verifyPassword(String password) boolean
+        +isManager() boolean
     }
 
     class TableManager {
         -ArrayList~Table~ tables
+        -initializeTables() void
+        +getTables() ArrayList~Table~
         +findTable(int tableNumber) Table
         +getAvailableTables() ArrayList~Table~
         +getOccupiedTables() ArrayList~Table~
@@ -30,17 +70,56 @@ classDiagram
         -int capacity
         -int guestCount
         -Order activeOrder
+        +getTableNumber() int
+        +getCapacity() int
+        +getGuestCount() int
+        +getActiveOrder() Order
         +canSeat(int guestCount) boolean
         +isOccupied() boolean
         +openTable(int guestCount) void
         +clearTable() void
-        +getActiveOrder() Order
     }
 
     class Menu {
         -ArrayList~MenuItem~ products
-        +initializeMenu() void
+        -ArrayList~AddOn~ meats
+        -ArrayList~AddOn~ vegetables
+        -ArrayList~AddOn~ toppings
+        -ArrayList~String~ sauces
+        -initializeMenu() void
+        -initializeCustomizations() void
         +getProducts() ArrayList~MenuItem~
+        +getProductsByType(Class type) ArrayList~MenuItem~
+        +getMeats() ArrayList~AddOn~
+        +getVegetables() ArrayList~AddOn~
+        +getToppings() ArrayList~AddOn~
+        +getSauces() ArrayList~String~
+        +createProduct(MenuItem product) MenuItem
+        +createAddOn(AddOn original, boolean extraPortion) AddOn
+    }
+
+    class ReceiptFileManager {
+        -String RECEIPT_DIRECTORY$
+        -DateTimeFormatter DISPLAY_FORMAT$
+        -DateTimeFormatter FILE_FORMAT$
+        -String DIVIDER$
+        -String SEPARATOR$
+        +formatReceipt(Order order) String
+        +saveReceipt(Order order) void
+        -center(String text) String
+    }
+
+    class OrderManager {
+        -ArrayList~Order~ pendingTakeoutOrders
+        -ArrayList~Order~ completedOrders
+        +createTakeoutOrder() Order
+        +getPendingTakeoutOrders() ArrayList~Order~
+        +getCompletedOrders() ArrayList~Order~
+        +findPendingOrder(String orderId) Order
+        +findCompletedOrder(String orderId) Order
+        +cancelTakeoutOrder(Order order) boolean
+        +archiveOrder(Order order) void
+        +hasPendingTakeoutOrders() boolean
     }
 
     class Order {
@@ -48,11 +127,39 @@ classDiagram
         -LocalDateTime orderDate
         -String orderType
         -ArrayList~OrderItem~ items
+        -double discountValue
+        -String discountType
+        -String discountReason
+        -String discountApprovedBy
+        -String paymentMethod
+        -String completedBy
+        -LocalDateTime completedDate
+        -boolean completed
+        +getOrderId() String
+        +getOrderDate() LocalDateTime
+        +getOrderType() String
+        +getItems() ArrayList~OrderItem~
         +addItem(MenuItem item, int quantity) void
         +removeItem(int index) void
         +updateQuantity(int index, int quantity) void
-        +getItems() ArrayList~OrderItem~
+        +getDiscountValue() double
+        +getDiscountType() String
+        +getDiscountReason() String
+        +getDiscountApprovedBy() String
+        +getPaymentMethod() String
+        +getCompletedBy() String
+        +getCompletedDate() LocalDateTime
+        +isCompleted() boolean
+        +hasDiscount() boolean
+        +calculateSubtotal() double
+        +applyDiscount(String type, double value, String reason, User manager) void
+        +removeDiscount(User manager) void
+        +calculateDiscount() double
         +calculateTotal() double
+        +completeOrder(String paymentMethod, User user) void
+        -ensureActive() void
+        -ensureManager(User user) void
+        -roundCurrency(double amount) double
         +isEmpty() boolean
     }
 
@@ -71,8 +178,8 @@ classDiagram
         -double basePrice
         +getName() String
         +getBasePrice() double
-        +calculatePrice() double*
-        +getDescription() String*
+        +calculatePrice()* double
+        +getDescription()* String
     }
 
     class GrillSet {
@@ -81,9 +188,16 @@ classDiagram
         -String preparation
         -ArrayList~AddOn~ addOns
         -ArrayList~String~ sauces
+        +getSize() String
+        +getBaseType() String
+        +getPreparation() String
+        +setPreparation(String preparation) void
+        +getAddOns() ArrayList~AddOn~
+        +getSauces() ArrayList~String~
         +addSelection(AddOn addOn) void
         +removeSelection(int index) void
-        +addSauce(String sauce) void
+        +addSauce(String sauce) boolean
+        +removeSauce(int index) void
         +calculatePrice() double
         +getDescription() String
     }
@@ -91,7 +205,10 @@ classDiagram
     class KitchenDish {
         -String preparation
         -ArrayList~AddOn~ addOns
+        +getPreparation() String
+        +getAddOns() ArrayList~AddOn~
         +addSelection(AddOn addOn) void
+        +removeSelection(int index) void
         +calculatePrice() double
         +getDescription() String
     }
@@ -104,6 +221,7 @@ classDiagram
     class Drink {
         -String size
         -boolean alcoholic
+        +getSize() String
         +isAlcoholic() boolean
         +calculatePrice() double
         +getDescription() String
@@ -115,34 +233,84 @@ classDiagram
         -double basePrice
         -boolean extraPortion
         +getName() String
+        +getCategory() String
+        +getBasePrice() double
+        +isExtraPortion() boolean
         +calculatePrice(String size) double
     }
 
-    class ReceiptFileManager {
-        +formatReceipt(Order order) String
-        +saveReceipt(Order order) void
-    }
+%% Application relationships
 
-    Main --> UserInterface
+    Main ..> UserInterface
 
+    UserInterface --> OrderManager
     UserInterface --> TableManager
     UserInterface --> Menu
-    UserInterface --> Order
     UserInterface --> ReceiptFileManager
+    UserInterface --> UserManager
+    UserInterface --> "0..1" User : current user
+    UserInterface ..> Order
+
+%% Authentication relationships
+
+    UserManager "1" *-- "1..*" User : accounts
+
+%% Restaurant relationships
 
     TableManager "1" *-- "10" Table
     Table "0..1" --> "0..1" Order : active order
 
-    Order "1" *-- "0..*" OrderItem
-    OrderItem --> "1" MenuItem
+%% Order management relationships
+
+    OrderManager "1" --> "0..*" Order : pending takeout and completed history
+    Order ..> User : approval and completion
+    ReceiptFileManager ..> Order
+
+%% Menu relationships
+
 Menu "1" o-- "0..*" MenuItem : catalog
+Menu "1" o-- "0..*" AddOn : customization catalog
+
+%% Order composition
+
+Order "1" *-- "0..*" OrderItem
+OrderItem --> "1" MenuItem
+
+%% Product inheritance
 
 MenuItem <|-- GrillSet
 MenuItem <|-- KitchenDish
 MenuItem <|-- Side
 MenuItem <|-- Drink
 
+%% Product customization
+
 GrillSet "1" *-- "0..*" AddOn
 KitchenDish "1" *-- "0..*" AddOn
 
-ReceiptFileManager ..> Order
+%% Development notes
+
+note for UserInterface "Planned: manager refunds and alcohol age confirmation"
+note for OrderManager "Pending and completed orders retained in memory during application session"
+note for ReceiptFileManager "Completed receipts saved; planned: persistent transaction history and refund records"
+note for Menu "Planned: customizable signature grill sets"
+
+%% Class styling
+
+style Main fill:#FAF0FC,stroke:#E879F9
+style UserInterface fill:#EDFAF8,stroke:#14B8A6
+style ReceiptFileManager fill:#EDFAF8,stroke:#14B8A6
+style UserManager fill:#EFF6FF,stroke:#3B82F6
+style User fill:#EFF6FF,stroke:#3B82F6
+style TableManager fill:#FFF7ED,stroke:#F97316
+style Table fill:#ECFEFF,stroke:#06B6D4
+style Menu fill:#F0FDF4,stroke:#22C55E
+style OrderManager fill:#F5F3FF,stroke:#8B5CF6
+style Order fill:#F5F3FF,stroke:#8B5CF6
+style OrderItem fill:#FEF2F2,stroke:#F87171
+style MenuItem fill:#FEFCE8,stroke:#EAB308
+style GrillSet fill:#EEF2FF,stroke:#6366F1
+style KitchenDish fill:#F7FEE7,stroke:#84CC16
+style Side fill:#F0F9FF,stroke:#38BDF8
+style Drink fill:#FFF1F2,stroke:#FB7185
+style AddOn fill:#FAF0FC,stroke:#E879F9

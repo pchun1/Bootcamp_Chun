@@ -21,11 +21,15 @@ public class KitchenDish extends MenuItem {
     }
 
     public ArrayList<AddOn> getAddOns() {
-        return addOns;
+        return new ArrayList<>(addOns);
     }
 
     public void addSelection(AddOn addOn) {
         addOns.add(addOn);
+    }
+
+    public void removeSelection(int index) {
+        addOns.remove(index);
     }
 
     // Adds customization costs to the dish's base price.
@@ -34,7 +38,6 @@ public class KitchenDish extends MenuItem {
 
         double total = getBasePrice();
 
-        // Kitchen dishes use standard portion pricing.
         for (AddOn addOn : addOns) {
             total += addOn.calculatePrice("SO");
         }
@@ -42,7 +45,6 @@ public class KitchenDish extends MenuItem {
         return total;
     }
 
-    // Builds the dish description with preparation and selected additions.
     @Override
     public String getDescription() {
 
@@ -52,6 +54,7 @@ public class KitchenDish extends MenuItem {
         description.append("\n  Preparation: ").append(preparation);
 
         for (AddOn addOn : addOns) {
+
             description.append("\n  + ").append(addOn.getName());
 
             if (addOn.isExtraPortion()) {
