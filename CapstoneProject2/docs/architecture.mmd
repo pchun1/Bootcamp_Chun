@@ -1,6 +1,8 @@
 classDiagram
     direction TB
-%% OngiPOS UML v0.4 - Checkout and Order Management
+%% OngiPOS Final UML v1.0
+%% ONGI Korean BBQ House
+%% Capstone Project 2
 
     class Main {
         +main(String[] args)$ void
@@ -18,15 +20,14 @@ classDiagram
         -login() boolean
         -logout() void
         -requireManager(String action) User
-        -readPassword(String prompt) String
         -displayTables() void
         -selectTable() void
         -startTakeout() void
         -manageOrder(Order order, Table table) void
+        -displayOrderSummary(Order order) void
         -selectProduct(Order order, Class type, String title) void
         -customizeGrillSet(GrillSet grillSet, Order order) void
         -customizeKitchenDish(KitchenDish dish) void
-        -displayOrderSummary(Order order) void
         -changeQuantity(Order order) void
         -removeOrderItem(Order order) void
         -cancelOrder(Order order, Table table) boolean
@@ -35,6 +36,13 @@ classDiagram
         -finalizeCheckout(Order order, Table table) boolean
         -applyDiscount(Order order) void
         -removeDiscount(Order order) void
+        -displayTransactionHistory() void
+        -displayTransactionDetails(Order order) void
+        -processRefund(Order order) void
+        -displayRefundHistory(Order order) void
+        -readText(String prompt) String
+        -readPassword(String prompt) String
+        -readInt(String prompt, int min, int max) int
         -readDouble(String prompt, double min, double max) double
     }
 
@@ -50,6 +58,7 @@ classDiagram
         -String username
         -String passwordHash
         -String role
+        +User(String username, String password, String role)
         +getUsername() String
         +getRole() String
         +verifyPassword(String password) boolean
@@ -70,6 +79,7 @@ classDiagram
         -int capacity
         -int guestCount
         -Order activeOrder
+        +Table(int tableNumber, int capacity)
         +getTableNumber() int
         +getCapacity() int
         +getGuestCount() int
@@ -96,30 +106,67 @@ classDiagram
         +getSauces() ArrayList~String~
         +createProduct(MenuItem product) MenuItem
         +createAddOn(AddOn original, boolean extraPortion) AddOn
+        -initializeSignatureGrillSets() void
+        -addSignatureSizes(String name, String type, double small, double medium, double large, String sauce, String... additions) void
+        -addSignatureSet(String name, String type, double basePrice, String size, String sauce, String... additions) void
+        -findGrillAddOn(String name) AddOn
     }
 
     class ReceiptFileManager {
         -String RECEIPT_DIRECTORY$
+        -String REFUND_DIRECTORY$
         -DateTimeFormatter DISPLAY_FORMAT$
-        -DateTimeFormatter FILE_FORMAT$
         -String DIVIDER$
         -String SEPARATOR$
         +formatReceipt(Order order) String
+        +formatRefund(Refund refund) String
         +saveReceipt(Order order) void
+        +saveRefund(Refund refund) void
+        -saveFile(String directoryName, String fileName, String contents) void
+        -appendHeader(StringBuilder receipt, String title) void
         -center(String text) String
     }
 
     class OrderManager {
         -ArrayList~Order~ pendingTakeoutOrders
         -ArrayList~Order~ completedOrders
+        -ArrayList~Refund~ refunds
         +createTakeoutOrder() Order
         +getPendingTakeoutOrders() ArrayList~Order~
         +getCompletedOrders() ArrayList~Order~
+        +getRefunds() ArrayList~Refund~
         +findPendingOrder(String orderId) Order
         +findCompletedOrder(String orderId) Order
         +cancelTakeoutOrder(Order order) boolean
         +archiveOrder(Order order) void
         +hasPendingTakeoutOrders() boolean
+        +getRefundsForOrder(String orderId) ArrayList~Refund~
+        +calculateRefundedAmount(String orderId) double
+        +calculateRefundableAmount(Order order) double
+        +isFullyRefunded(Order order) boolean
+        +createRefund(Order order, double amount, String reason, User manager, User employee) Refund
+        +recordRefund(Refund refund) void
+        -roundCurrency(double amount) double
+    }
+
+    class Refund {
+        -String refundId
+        -String orderId
+        -LocalDateTime refundDate
+        -double amount
+        -String reason
+        -String approvedBy
+        -String processedBy
+        -String paymentMethod
+        +Refund(Order order, double amount, String reason, User manager, User employee)
+        +getRefundId() String
+        +getOrderId() String
+        +getRefundDate() LocalDateTime
+        +getAmount() double
+        +getReason() String
+        +getApprovedBy() String
+        +getProcessedBy() String
+        +getPaymentMethod() String
     }
 
     class Order {
@@ -135,6 +182,7 @@ classDiagram
         -String completedBy
         -LocalDateTime completedDate
         -boolean completed
+        +Order(String orderType)
         +getOrderId() String
         +getOrderDate() LocalDateTime
         +getOrderType() String
@@ -151,6 +199,7 @@ classDiagram
         +getCompletedDate() LocalDateTime
         +isCompleted() boolean
         +hasDiscount() boolean
+        +isEmpty() boolean
         +calculateSubtotal() double
         +applyDiscount(String type, double value, String reason, User manager) void
         +removeDiscount(User manager) void
@@ -160,12 +209,12 @@ classDiagram
         -ensureActive() void
         -ensureManager(User user) void
         -roundCurrency(double amount) double
-        +isEmpty() boolean
     }
 
     class OrderItem {
         -MenuItem item
         -int quantity
+        +OrderItem(MenuItem item, int quantity)
         +getItem() MenuItem
         +getQuantity() int
         +setQuantity(int quantity) void
@@ -178,8 +227,8 @@ classDiagram
         -double basePrice
         +getName() String
         +getBasePrice() double
-        +calculatePrice()* double
-        +getDescription()* String
+        +calculatePrice() double*
+        +getDescription() String*
     }
 
     class GrillSet {
@@ -188,6 +237,7 @@ classDiagram
         -String preparation
         -ArrayList~AddOn~ addOns
         -ArrayList~String~ sauces
+        +GrillSet(String name, double basePrice, String size, String baseType, String preparation)
         +getSize() String
         +getBaseType() String
         +getPreparation() String
@@ -205,6 +255,7 @@ classDiagram
     class KitchenDish {
         -String preparation
         -ArrayList~AddOn~ addOns
+        +KitchenDish(String name, double basePrice, String preparation)
         +getPreparation() String
         +getAddOns() ArrayList~AddOn~
         +addSelection(AddOn addOn) void
@@ -214,6 +265,7 @@ classDiagram
     }
 
     class Side {
+        +Side(String name, double basePrice)
         +calculatePrice() double
         +getDescription() String
     }
@@ -221,6 +273,7 @@ classDiagram
     class Drink {
         -String size
         -boolean alcoholic
+        +Drink(String name, double basePrice, String size, boolean alcoholic)
         +getSize() String
         +isAlcoholic() boolean
         +calculatePrice() double
@@ -232,6 +285,7 @@ classDiagram
         -String category
         -double basePrice
         -boolean extraPortion
+        +AddOn(String name, String category, double basePrice, boolean extraPortion)
         +getName() String
         +getCategory() String
         +getBasePrice() double
@@ -239,9 +293,11 @@ classDiagram
         +calculatePrice(String size) double
     }
 
-%% Application relationships
+%% Application entry point
 
-    Main ..> UserInterface
+    Main ..> UserInterface : launches
+
+%% User interface associations
 
     UserInterface --> OrderManager
     UserInterface --> TableManager
@@ -250,31 +306,40 @@ classDiagram
     UserInterface --> UserManager
     UserInterface --> "0..1" User : current user
     UserInterface ..> Order
+    UserInterface ..> Refund
 
-%% Authentication relationships
+%% Authentication
 
     UserManager "1" *-- "1..*" User : accounts
 
-%% Restaurant relationships
+%% Restaurant management
 
-    TableManager "1" *-- "10" Table
+    TableManager "1" *-- "10" Table : manages
     Table "0..1" --> "0..1" Order : active order
 
-%% Order management relationships
+%% Order and refund management
 
-    OrderManager "1" --> "0..*" Order : pending takeout and completed history
+    OrderManager "1" --> "0..*" Order : pending and completed
+    OrderManager "1" --> "0..*" Refund : refund history
+    OrderManager ..> User : authorization
     Order ..> User : approval and completion
-    ReceiptFileManager ..> Order
+    Refund ..> Order : original transaction
+    Refund ..> User : approval and processing
 
-%% Menu relationships
+%% File management
 
-Menu "1" o-- "0..*" MenuItem : catalog
+    ReceiptFileManager ..> Order : sales receipts
+    ReceiptFileManager ..> Refund : refund receipts
+
+%% Product catalog
+
+Menu "1" o-- "0..*" MenuItem : products
 Menu "1" o-- "0..*" AddOn : customization catalog
 
 %% Order composition
 
-Order "1" *-- "0..*" OrderItem
-OrderItem --> "1" MenuItem
+Order "1" *-- "0..*" OrderItem : contains
+OrderItem --> "1" MenuItem : selected product
 
 %% Product inheritance
 
@@ -285,15 +350,14 @@ MenuItem <|-- Drink
 
 %% Product customization
 
-GrillSet "1" *-- "0..*" AddOn
-KitchenDish "1" *-- "0..*" AddOn
+GrillSet "1" *-- "0..*" AddOn : additions
+KitchenDish "1" *-- "0..*" AddOn : toppings
 
-%% Development notes
+%% Architectural limitations
 
-note for UserInterface "Planned: manager refunds and alcohol age confirmation"
-note for OrderManager "Pending and completed orders retained in memory during application session"
-note for ReceiptFileManager "Completed receipts saved; planned: persistent transaction history and refund records"
-note for Menu "Planned: customizable signature grill sets"
+note for OrderManager "Active orders and accessible transaction history are session-based."
+note for ReceiptFileManager "Sales and refund receipts persist on disk."
+note for MenuItem "Abstract product model supporting polymorphic pricing and descriptions."
 
 %% Class styling
 
@@ -308,6 +372,7 @@ style Menu fill:#F0FDF4,stroke:#22C55E
 style OrderManager fill:#F5F3FF,stroke:#8B5CF6
 style Order fill:#F5F3FF,stroke:#8B5CF6
 style OrderItem fill:#FEF2F2,stroke:#F87171
+style Refund fill:#FFF1F2,stroke:#FB7185
 style MenuItem fill:#FEFCE8,stroke:#EAB308
 style GrillSet fill:#EEF2FF,stroke:#6366F1
 style KitchenDish fill:#F7FEE7,stroke:#84CC16

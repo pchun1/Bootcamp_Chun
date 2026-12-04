@@ -1,0 +1,39 @@
+================================================
+                    O N G I
+                      온기
+                Korean BBQ House
+================================================
+
+                 SALES RECEIPT
+
+Order ID: 20261203-140831-384
+Order Type: Dine-In
+Opened: 12/03/2026 02:08 PM
+Completed: 12/03/2026 02:12 PM
+Served by: Jonathan
+
+------------------------------------------------
+01. JUNG - ONGI House Signature
+  Grill selection: Assorted
+  Preparation: Table Grill
+  + Beef Brisket
+  + Assorted Vegetables
+  Sauces: Ssamjang
+  House banchan included
+  Qty: 1 | Unit: $75.00
+  Item total: $75.00
+------------------------------------------------
+02. Barley Tea (Medium)
+  Qty: 1 | Unit: $2.50
+  Item total: $2.50
+------------------------------------------------
+Subtotal:               $     77.50
+------------------------------------------------
+TOTAL:                  $     77.50
+Payment: Cash
+Status: PAID
+
+================================================
+         Thank you for dining with us!
+                   감사합니다
+================================================

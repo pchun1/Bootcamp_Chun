@@ -21,6 +21,7 @@ public class Menu {
 
         initializeMenu();
         initializeCustomizations();
+        initializeSignatureGrillSets();
     }
 
     private void initializeMenu() {
@@ -51,6 +52,103 @@ public class Menu {
 
         products.add(new GrillSet(type + " Grill Set",
                 large, "DAE", type, "Table Grill"));
+    }
+
+    // Signature sets reuse existing ingredients and pricing rules.
+    private void initializeSignatureGrillSets() {
+
+        addSignatureSizes(
+                "ONGI House Signature",
+                "Assorted",
+                32.00, 55.00, 75.00,
+                "Ssamjang",
+                "Beef Brisket",
+                "Pork Belly",
+                "Assorted Vegetables"
+        );
+
+        addSignatureSizes(
+                "Seoul Signature",
+                "Beef",
+                29.00, 49.00, 69.00,
+                "House Soy Sauce",
+                "Bulgogi",
+                "Onions",
+                "Garlic"
+        );
+
+        addSignatureSizes(
+                "Land & Sea Signature",
+                "Beef",
+                29.00, 49.00, 69.00,
+                "Sesame Oil & Salt",
+                "Beef Brisket",
+                "Shrimp",
+                "King Oyster Mushrooms"
+        );
+    }
+
+    private void addSignatureSizes(
+            String name, String type,
+            double small, double medium, double large,
+            String sauce, String... additions) {
+
+        addSignatureSet(name, type, small,
+                "SO", sauce, additions);
+
+        addSignatureSet(name, type, medium,
+                "JUNG", sauce, additions);
+
+        addSignatureSet(name, type, large,
+                "DAE", sauce, additions);
+    }
+
+    // Creates an independent preset for each portion size.
+    private void addSignatureSet(
+            String name, String type, double basePrice,
+            String size, String sauce, String... additions) {
+
+        GrillSet grillSet = new GrillSet(
+                name,
+                basePrice,
+                size,
+                type,
+                "Table Grill"
+        );
+
+        for (String additionName : additions) {
+
+            AddOn original = findGrillAddOn(additionName);
+
+            grillSet.addSelection(
+                    createAddOn(original, false)
+            );
+        }
+
+        grillSet.addSauce(sauce);
+
+        products.add(grillSet);
+    }
+
+    // Looks up existing ingredients instead of duplicating prices.
+    private AddOn findGrillAddOn(String name) {
+
+        for (AddOn meat : meats) {
+
+            if (meat.getName().equalsIgnoreCase(name)) {
+                return meat;
+            }
+        }
+
+        for (AddOn vegetable : vegetables) {
+
+            if (vegetable.getName().equalsIgnoreCase(name)) {
+                return vegetable;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Unknown grill addition: " + name);
     }
 
     private void initializeKitchenDishes() {
@@ -90,30 +188,50 @@ public class Menu {
         addDrinkSizes("Iced Tea");
         addDrinkSizes("Barley Tea");
 
-        products.add(new Drink("Sikhye", 3.50, "Can", false));
-        products.add(new Drink("Milkis", 3.00, "Can", false));
+        products.add(new Drink(
+                "Sikhye", 3.50, "Can", false));
 
-        products.add(new Drink("Korean Pear Juice",
-                3.50, "Can", false));
+        products.add(new Drink(
+                "Milkis", 3.00, "Can", false));
 
-        products.add(new Drink("Water", 0.00, "Glass", false));
+        products.add(new Drink(
+                "Korean Pear Juice", 3.50, "Can", false));
 
-        products.add(new Drink("Chamisul", 12.00, "Bottle", true));
-        products.add(new Drink("Jinro", 12.00, "Bottle", true));
+        products.add(new Drink(
+                "Water", 0.00, "Glass", false));
 
-        products.add(new Drink("Cass", 6.00, "Bottle", true));
-        products.add(new Drink("Terra", 6.00, "Bottle", true));
-        products.add(new Drink("Hite", 6.00, "Bottle", true));
+        products.add(new Drink(
+                "Chamisul", 12.00, "Bottle", true));
 
-        products.add(new Drink("Makgeolli", 14.00, "Bottle", true));
-        products.add(new Drink("Bokbunja", 18.00, "Bottle", true));
+        products.add(new Drink(
+                "Jinro", 12.00, "Bottle", true));
+
+        products.add(new Drink(
+                "Cass", 6.00, "Bottle", true));
+
+        products.add(new Drink(
+                "Terra", 6.00, "Bottle", true));
+
+        products.add(new Drink(
+                "Hite", 6.00, "Bottle", true));
+
+        products.add(new Drink(
+                "Makgeolli", 14.00, "Bottle", true));
+
+        products.add(new Drink(
+                "Bokbunja", 18.00, "Bottle", true));
     }
 
     private void addDrinkSizes(String name) {
 
-        products.add(new Drink(name, 2.00, "Small", false));
-        products.add(new Drink(name, 2.50, "Medium", false));
-        products.add(new Drink(name, 3.00, "Large", false));
+        products.add(new Drink(
+                name, 2.00, "Small", false));
+
+        products.add(new Drink(
+                name, 2.50, "Medium", false));
+
+        products.add(new Drink(
+                name, 3.00, "Large", false));
     }
 
     private void initializeCustomizations() {
@@ -144,7 +262,8 @@ public class Menu {
     private void initializeVegetables() {
 
         vegetables.add(new AddOn(
-                "King Oyster Mushrooms", "Vegetable", 3.00, false));
+                "King Oyster Mushrooms",
+                "Vegetable", 3.00, false));
 
         vegetables.add(new AddOn(
                 "Onions", "Vegetable", 1.50, false));
@@ -153,7 +272,8 @@ public class Menu {
                 "Garlic", "Vegetable", 1.50, false));
 
         vegetables.add(new AddOn(
-                "Assorted Vegetables", "Vegetable", 4.00, false));
+                "Assorted Vegetables",
+                "Vegetable", 4.00, false));
     }
 
     private void initializeToppings() {

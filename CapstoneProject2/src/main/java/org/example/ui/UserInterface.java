@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Scanner;
+import org.example.order.Refund;
 
 public class UserInterface {
 
@@ -69,16 +70,17 @@ public class UserInterface {
             printOption(1, "Dine-in");
             printOption(2, "Takeout");
             printOption(3, "Restaurant status");
+            printOption(4, "Transaction history");
 
             System.out.println();
 
-            printOption(4, "Log out");
+            printOption(5, "Log out");
             printOption(0, "Exit");
 
             System.out.println();
             printDivider();
 
-            int choice = readInt("ONGI › ", 0, 4);
+            int choice = readInt("ONGI › ", 0, 5);
 
             switch (choice) {
 
@@ -91,7 +93,9 @@ public class UserInterface {
                     readText("Press Enter to return...");
                 }
 
-                case 4 -> logout();
+                case 4 -> displayTransactionHistory();
+
+                case 5 -> logout();
 
                 case 0 -> {
 
@@ -697,6 +701,329 @@ public class UserInterface {
         readText("Press Enter to return...");
 
         return true;
+    }
+
+    // Transaction history and refunds
+
+    private void displayTransactionHistory() {
+
+        while (true) {
+
+            printHeader("TRANSACTION HISTORY");
+
+            ArrayList<Order> completedOrders =
+                    orderManager.getCompletedOrders();
+
+            if (completedOrders.isEmpty()) {
+
+                System.out.println(MUTED
+                        + center("No completed transactions.")
+                        + RESET);
+
+                readText("Press Enter to return...");
+
+                return;
+            }
+
+            System.out.println(MUTED + center(
+                    completedOrders.size()
+                            + " completed transactions") + RESET);
+
+            System.out.println();
+
+            for (int i = 0; i < completedOrders.size(); i++) {
+
+                Order order = completedOrders.get(i);
+
+                printPricedOption(
+                        i + 1,
+                        order.getOrderId(),
+                        order.calculateTotal()
+                );
+
+                System.out.println(MUTED
+                        + "      " + order.getOrderType()
+                        + " | " + order.getPaymentMethod()
+                        + RESET);
+
+                double refunded =
+                        orderManager.calculateRefundedAmount(
+                                order.getOrderId());
+
+                if (refunded > 0) {
+
+                    if (orderManager.isFullyRefunded(order)) {
+
+                        System.out.println(TERRACOTTA
+                                + "      FULLY REFUNDED" + RESET);
+
+                    } else {
+
+                        System.out.printf(TERRACOTTA
+                                        + "      Refunded: $%.2f%n"
+                                        + RESET,
+                                refunded);
+                    }
+
+                } else {
+
+                    System.out.println(SAGE
+                            + "      PAID" + RESET);
+                }
+
+                System.out.println();
+            }
+
+            printDivider();
+
+            printOption(0, "Return");
+
+            int selection = readInt(
+                    "Select transaction › ",
+                    0, completedOrders.size());
+
+            if (selection == 0) {
+                return;
+            }
+
+            displayTransactionDetails(
+                    completedOrders.get(selection - 1));
+        }
+    }
+
+    private void displayTransactionDetails(Order order) {
+
+        while (true) {
+
+            printHeader("TRANSACTION DETAILS");
+
+            System.out.println(
+                    receiptFileManager.formatReceipt(order));
+
+            double refunded =
+                    orderManager.calculateRefundedAmount(
+                            order.getOrderId());
+
+            double remaining =
+                    orderManager.calculateRefundableAmount(order);
+
+            System.out.printf(IVORY
+                            + "  Original payment: $%.2f%n"
+                            + RESET,
+                    order.calculateTotal());
+
+            System.out.printf(TERRACOTTA
+                            + "  Total refunded:   $%.2f%n"
+                            + RESET,
+                    refunded);
+
+            System.out.printf(SAGE
+                            + "  Refundable:       $%.2f%n"
+                            + RESET,
+                    remaining);
+
+            System.out.println();
+
+            printDivider();
+
+            printOption(1, "Issue refund [M]");
+            printOption(2, "View refund history");
+            printOption(0, "Return");
+
+            int choice = readInt("ONGI › ", 0, 2);
+
+            switch (choice) {
+
+                case 1 -> processRefund(order);
+
+                case 2 -> displayRefundHistory(order);
+
+                case 0 -> {
+                    return;
+                }
+            }
+        }
+    }
+
+    private void processRefund(Order order) {
+
+        double remaining =
+                orderManager.calculateRefundableAmount(order);
+
+        if (remaining <= 0) {
+
+            printError("No refundable balance remaining.");
+
+            readText("Press Enter to return...");
+
+            return;
+        }
+
+        User manager = requireManager("Issue refund");
+
+        if (manager == null) {
+            return;
+        }
+
+        printHeader("ISSUE REFUND");
+
+        System.out.println(MUTED
+                + "  Order: " + order.getOrderId() + RESET);
+
+        System.out.printf(IVORY
+                        + "  Original payment: $%.2f%n"
+                        + RESET,
+                order.calculateTotal());
+
+        System.out.printf(SAGE
+                        + "  Refundable: $%.2f%n"
+                        + RESET,
+                remaining);
+
+        System.out.println();
+
+        printOption(1, "Refund remaining balance");
+        printOption(2, "Partial refund");
+        printOption(0, "Return");
+
+        int choice = readInt("Refund type › ", 0, 2);
+
+        if (choice == 0) {
+            return;
+        }
+
+        double amount;
+
+        if (choice == 1) {
+
+            amount = remaining;
+
+        } else {
+
+            amount = readDouble(
+                    "Refund amount (0 to cancel) › ",
+                    0, remaining);
+        }
+
+        amount = Math.round(amount * 100.0) / 100.0;
+
+        if (amount <= 0) {
+            return;
+        }
+
+        String reason = readText("Reason for refund › ");
+
+        if (reason.isBlank()) {
+
+            printError("A refund reason is required.");
+
+            return;
+        }
+
+        printHeader("CONFIRM REFUND");
+
+        System.out.printf(TERRACOTTA
+                        + "  Refund amount: $%.2f%n"
+                        + RESET,
+                amount);
+
+        System.out.println(IVORY
+                + "  Payment method: "
+                + order.getPaymentMethod() + RESET);
+
+        System.out.println(IVORY
+                + "  Reason: " + reason + RESET);
+
+        System.out.println(MUTED
+                + "  Approved by: "
+                + manager.getUsername() + RESET);
+
+        System.out.println(MUTED
+                + "  Processed by: "
+                + currentUser.getUsername() + RESET);
+
+        System.out.println();
+
+        printError("Demonstration refund only.");
+
+        int confirm = readInt(
+                "Confirm refund? (1 Yes / 0 No) › ",
+                0, 1);
+
+        if (confirm == 0) {
+
+            printError("Refund canceled.");
+
+            return;
+        }
+
+        try {
+
+            Refund refund = orderManager.createRefund(
+                    order, amount, reason,
+                    manager, currentUser);
+
+            receiptFileManager.saveRefund(refund);
+
+            orderManager.recordRefund(refund);
+
+            printHeader("REFUND COMPLETE");
+
+            System.out.println(
+                    receiptFileManager.formatRefund(refund));
+
+            printSuccess("Refund recorded successfully.");
+
+            System.out.printf(SAGE
+                            + "  Remaining refundable: $%.2f%n"
+                            + RESET,
+                    orderManager.calculateRefundableAmount(order));
+
+        } catch (IOException e) {
+
+            printError("Unable to save refund record.");
+            printError(e.getMessage());
+
+        } catch (IllegalArgumentException
+                 | IllegalStateException
+                 | SecurityException e) {
+
+            printError(e.getMessage());
+        }
+
+        readText("Press Enter to return...");
+    }
+
+    private void displayRefundHistory(Order order) {
+
+        printHeader("REFUND HISTORY");
+
+        ArrayList<Refund> refunds =
+                orderManager.getRefundsForOrder(
+                        order.getOrderId());
+
+        if (refunds.isEmpty()) {
+
+            System.out.println(MUTED
+                    + center("No refunds recorded.")
+                    + RESET);
+
+        } else {
+
+            for (Refund refund : refunds) {
+
+                System.out.println(
+                        receiptFileManager.formatRefund(refund));
+            }
+
+            System.out.printf(TERRACOTTA
+                            + "  Total refunded: $%.2f%n"
+                            + RESET,
+                    orderManager.calculateRefundedAmount(
+                            order.getOrderId()));
+        }
+
+        readText("Press Enter to return...");
     }
 
     // Manager-authorized discounts

@@ -1,0 +1,32 @@
+================================================
+                    O N G I
+                      온기
+                Korean BBQ House
+================================================
+
+                 SALES RECEIPT
+
+Order ID: 20261203-121505-837
+Order Type: Dine-In
+Opened: 12/03/2026 12:15 PM
+Completed: 12/03/2026 12:15 PM
+Served by: Jonathan
+
+------------------------------------------------
+01. JUNG - Beef Grill Set
+  Grill selection: Beef
+  Preparation: Kitchen Grill
+  House banchan included
+  Qty: 1 | Unit: $49.00
+  Item total: $49.00
+------------------------------------------------
+Subtotal:               $     49.00
+------------------------------------------------
+TOTAL:                  $     49.00
+Payment: Cash
+Status: PAID
+
+================================================
+         Thank you for dining with us!
+                   감사합니다
+================================================

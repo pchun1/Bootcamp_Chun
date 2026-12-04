@@ -1,0 +1,55 @@
+================================================
+                    O N G I
+                      온기
+                Korean BBQ House
+================================================
+
+                 SALES RECEIPT
+
+Order ID: 20261203-122908-495
+Order Type: Dine-In
+Opened: 12/03/2026 12:29 PM
+Completed: 12/03/2026 12:32 PM
+Served by: Jonathan
+
+------------------------------------------------
+01. JUNG - Beef Grill Set
+  Grill selection: Beef
+  Preparation: Table Grill
+  + Marinated Chicken
+  House banchan included
+  Qty: 1 | Unit: $57.00
+  Item total: $57.00
+------------------------------------------------
+02. JUNG - ONGI House Signature
+  Grill selection: Assorted
+  Preparation: Table Grill
+  + Pork Belly
+  + Assorted Vegetables
+  Sauces: Ssamjang
+  House banchan included
+  Qty: 1 | Unit: $73.00
+  Item total: $73.00
+------------------------------------------------
+03. JUNG - ONGI House Signature
+  Grill selection: Assorted
+  Preparation: Table Grill
+  + Beef Brisket
+  + Pork Belly
+  + Assorted Vegetables
+  + Shrimp
+  Sauces: Ssamjang
+  House banchan included
+  Qty: 1 | Unit: $97.00
+  Item total: $97.00
+------------------------------------------------
+Subtotal:               $    227.00
+------------------------------------------------
+TOTAL:                  $    227.00
+Payment: Card
+Status: PAID
+
+================================================
+         Thank you for dining with us!
+                   감사합니다
+================================================
